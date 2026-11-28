@@ -27,7 +27,7 @@ class LoginAlreadyExistsError(Exception):
     pass
 
 
-class IncorrectLoginOrPassword(Exception):
+class IncorrectLoginOrPasswordError(Exception):
     pass
 
 
@@ -96,7 +96,7 @@ async def login_user(session: AsyncSession, data: UserLogin):
 
     # Проверка существования пользователя
     if user is None:
-        raise IncorrectLoginOrPassword("Incorrect login or password")
+        raise IncorrectLoginOrPasswordError("Incorrect login or password")
 
     # Проверка пароля
     password_is_valid = await to_thread(
@@ -104,7 +104,7 @@ async def login_user(session: AsyncSession, data: UserLogin):
     )
 
     if not password_is_valid:
-        raise IncorrectLoginOrPassword("Incorrect login or password")
+        raise IncorrectLoginOrPasswordError("Incorrect login or password")
 
     return user
 

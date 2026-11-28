@@ -24,4 +24,5 @@ dev = [
 line-length = 79
 
 [tool.ruff.lint]
+select = ["E", "W", "F", "N", "I"]
 extend-select = ["E501"]
