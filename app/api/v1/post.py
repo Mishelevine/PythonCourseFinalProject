@@ -5,13 +5,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import (
     get_current_user,
+    get_deletable_post,
+    get_editable_post,
     get_optional_current_user,
-    get_post_by_id,
     get_readable_post,
     get_session,
 )
 from app.models.post import Post, PostStatus
-from app.models.user import User, UserRole
+from app.models.user import User
 from app.schemas.post import PostCreate, PostListItem, PostResponse, PostUpdate
 from app.services.post import (
     CategoryNotFoundError,
@@ -25,29 +26,6 @@ from app.services.post import (
 from app.services.post import create_post as create_post_db
 
 router = APIRouter(prefix="/posts", tags=["posts"])
-
-
-async def get_editable_post(
-    current_user: Annotated[User, Depends(get_current_user)],
-    post: Annotated[Post, Depends(get_post_by_id)],
-) -> Post:
-    # Редактировать пост может только автор
-    if current_user.id != post.user_id:
-        raise HTTPException(status_code=403, detail="Access denied")
-    return post
-
-
-async def get_deletable_post(
-    current_user: Annotated[User, Depends(get_current_user)],
-    post: Annotated[Post, Depends(get_post_by_id)],
-) -> Post:
-    # Удалить пост может автор или администратор
-    if (
-        current_user.id != post.user_id
-        and current_user.user_role != UserRole.ADMIN
-    ):
-        raise HTTPException(status_code=403, detail="Access denied")
-    return post
 
 
 @router.get(
@@ -112,9 +90,11 @@ async def create_post(
     data: PostCreate,
 ):
     try:
-        return await create_post_db(session, user.id, data)
+        post = await create_post_db(session, user.id, data)
     except CategoryNotFoundError as error:
         raise HTTPException(status_code=404, detail=str(error)) from error
+
+    return await get_post_response(session, post, user.id)
 
 
 @router.patch(

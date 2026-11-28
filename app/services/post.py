@@ -1,12 +1,14 @@
 from collections.abc import Sequence
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.post import Post, PostStatus
 from app.models.post_category import PostCategory
+from app.models.post_image import PostImage
 from app.schemas.post import PostCreate, PostListItem, PostResponse, PostUpdate
+from app.services.post_image import delete_image_files
 from app.services.post_like import get_post_like_stats
 
 
@@ -89,6 +91,8 @@ async def get_post_response(
     post: Post,
     current_user_id: int | None = None,
 ) -> PostResponse:
+    # Дополнительно подгружаем изображения и лайки статьи
+    await session.refresh(post, attribute_names=["images"])
     stats = await get_post_like_stats(session, [post.id], current_user_id)
     return PostResponse.model_validate(post).model_copy(
         update=stats.get(post.id, {})
@@ -134,5 +138,14 @@ async def update_post(
 
 
 async def delete_post(session: AsyncSession, post: Post) -> None:
+    # Для удаления файлов изобраений на сервере, сначала получаем их ключи
+    storage_keys = (
+        await session.scalars(
+            delete(PostImage)
+            .where(PostImage.post_id == post.id)
+            .returning(PostImage.storage_key)
+        )
+    ).all()
     await session.delete(post)
     await session.commit()
+    await delete_image_files(storage_keys)

@@ -8,7 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.database import Base
 
 if TYPE_CHECKING:
-    from app.models import PostCategory, PostComment, PostLike, User
+    from app.models import PostCategory, PostComment, PostImage, PostLike, User
 
 
 # Статусы постов
@@ -78,4 +78,11 @@ class Post(Base):
         back_populates="post",
         cascade="save-update, merge, delete",
         passive_deletes=True,
+    )
+
+    images: Mapped[list["PostImage"]] = relationship(
+        back_populates="post",
+        cascade="save-update, merge, delete",
+        passive_deletes=True,
+        order_by="(PostImage.position, PostImage.id)",
     )

@@ -3,6 +3,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.models.post import PostStatus
+from app.schemas.post_image import PostImageResponse
 
 
 # Пост для списка без полного текста
@@ -24,6 +25,7 @@ class PostListItem(BaseModel):
 # Текст поста
 class PostResponse(PostListItem):
     content_text: str
+    images: list[PostImageResponse] = Field(default_factory=list)
 
 
 class PostCreate(BaseModel):

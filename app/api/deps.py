@@ -95,6 +95,29 @@ async def get_readable_post(
     return post
 
 
+async def get_editable_post(
+    current_user: Annotated[User, Depends(get_current_user)],
+    post: Annotated[Post, Depends(get_post_by_id)],
+) -> Post:
+    # Редактировать пост и добавлять фотографии может только автор
+    if current_user.id != post.user_id:
+        raise HTTPException(status_code=403, detail="Access denied")
+    return post
+
+
+async def get_deletable_post(
+    current_user: Annotated[User, Depends(get_current_user)],
+    post: Annotated[Post, Depends(get_post_by_id)],
+) -> Post:
+    # Удалять пост и фотографии может автор или администратор
+    if (
+        current_user.id != post.user_id
+        and current_user.user_role != UserRole.ADMIN
+    ):
+        raise HTTPException(status_code=403, detail="Access denied")
+    return post
+
+
 # Функция для проверки роли администратора
 # у текущего пользователя по access токену
 async def get_current_admin(

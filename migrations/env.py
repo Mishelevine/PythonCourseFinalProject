@@ -11,6 +11,7 @@ from app.models import (  # noqa: F401
     post,
     post_category,
     post_comment,
+    post_image,
     post_likes,
     refresh_token,
     user,
