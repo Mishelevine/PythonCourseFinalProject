@@ -26,3 +26,8 @@ app.include_router(post_image_router)
 @app.get("/")
 async def root():
     return {"message": "Hello from pythoncoursefinalproject!"}
+
+
+@app.get("/health")
+async def health():
+    return {"status": "ok"}

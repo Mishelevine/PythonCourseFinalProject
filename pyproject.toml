@@ -12,13 +12,22 @@ dependencies = [
     "pillow>=12.3.0",
     "pwdlib[argon2]>=0.4.2",
     "pyjwt>=2.15.1",
+    "pytest>=9.2.0",
     "sqlalchemy[asyncio]>=2.1.9",
 ]
 
 [dependency-groups]
 dev = [
+    "pytest-cov>=7.1.0",
     "ruff>=0.17.6",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+
+[tool.coverage.run]
+# SQLAlchemy переключается между greenlet при асинхронных запросах
+concurrency = ["thread", "greenlet"]
 
 [tool.ruff]
 line-length = 79

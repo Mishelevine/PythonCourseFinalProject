@@ -18,7 +18,7 @@ from app.schemas.auth import (
 )
 from app.services.auth import (
     IncorrectCurrentPasswordError,
-    IncorrectLoginOrPassword,
+    IncorrectLoginOrPasswordError,
     InvalidRefreshTokenError,
     LoginAlreadyExistsError,
     change_user_password,
@@ -63,7 +63,7 @@ async def login(
     try:
         user = await login_user(session, data)
     # Неверные данные для входа
-    except IncorrectLoginOrPassword as error:
+    except IncorrectLoginOrPasswordError as error:
         raise HTTPException(
             status_code=401,
             detail=str(error),
@@ -171,7 +171,7 @@ async def token(
         )
         user = await login_user(session, data)
 
-    except (IncorrectLoginOrPassword, ValidationError) as error:
+    except (IncorrectLoginOrPasswordError, ValidationError) as error:
         raise HTTPException(
             status_code=401,
             detail="Incorrect login or password",
