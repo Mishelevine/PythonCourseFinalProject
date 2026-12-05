@@ -138,7 +138,8 @@ async def update_post(
 
 
 async def delete_post(session: AsyncSession, post: Post) -> None:
-    # Для удаления файлов изобраений на сервере, сначала получаем их ключи
+    # Для удаления файлов изобраений на сервере,
+    # сначала получаем их ключи
     storage_keys = (
         await session.scalars(
             delete(PostImage)

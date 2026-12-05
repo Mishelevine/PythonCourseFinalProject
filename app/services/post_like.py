@@ -46,7 +46,8 @@ async def get_post_like_stats(
     if not post_ids:
         return {}
 
-    # Получаем количество лайков и свой лайк сразу для всех постов страницы
+    # Получаем количество лайков
+    # и свой лайк сразу для всех постов страницы
     statement = (
         select(
             PostLike.post_id,

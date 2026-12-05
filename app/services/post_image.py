@@ -94,7 +94,8 @@ async def create_post_image(
         .where(PostImage.post_id == post.id)
         .scalar_subquery()
     )
-    # Лимит проверяем при вставке, чтобы параллельные загрузки его не обошли
+    # Лимит проверяем при вставке,
+    # чтобы параллельные загрузки его не обошли
     statement = (
         insert(PostImage)
         .from_select(

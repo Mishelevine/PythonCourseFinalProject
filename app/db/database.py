@@ -14,7 +14,8 @@ engine = create_async_engine(
 )
 
 
-# Для работы с внешними ключами SQLite требует включать для каждого соединения
+# Для работы с внешними ключами SQLite
+# требует включать для каждого соединения
 @event.listens_for(engine.sync_engine, "connect")
 def enable_sqlite_foreign_keys(dbapi_connection, connection_record):
     cursor = dbapi_connection.cursor()

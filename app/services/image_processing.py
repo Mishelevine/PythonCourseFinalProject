@@ -29,7 +29,8 @@ def prepare_post_image(data: bytes) -> bytes:
                 BytesIO(data),
                 formats=["JPEG", "PNG", "WEBP"],
             ) as source:
-                # Ограничиваем число пикселей до распаковки файла в память
+                # Ограничиваем число пикселей
+                # до распаковки файла в память
                 if source.width * source.height > settings.max_image_pixels:
                     raise InvalidImageError("Image resolution is too large")
                 # Принимаем только статичные изображения, без анимации
@@ -43,7 +44,8 @@ def prepare_post_image(data: bytes) -> bytes:
                         Image.Resampling.LANCZOS,
                     )
                     with oriented.convert("RGBA") as image:
-                        # Сохраняем только пиксели, без EXIF, XMP и профиля
+                        # Сохраняем только пиксели,
+                        # без EXIF, XMP и профиля
                         image.info.clear()
                         result = BytesIO()
                         image.save(
@@ -62,5 +64,6 @@ def prepare_post_image(data: bytes) -> bytes:
         Image.DecompressionBombWarning,
         Image.DecompressionBombError,
     ) as error:
-        # Отклоняем поврежденные файлы, неподдерживаемые форматы и фото-бомбы
+        # Отклоняем поврежденные файлы,
+        # неподдерживаемые форматы и фото-бомбы
         raise InvalidImageError("Invalid or unsupported image") from error
