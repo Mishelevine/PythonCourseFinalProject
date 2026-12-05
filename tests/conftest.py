@@ -22,6 +22,7 @@ class ApiUser:
     login: str
     headers: dict[str, str]
 
+
 # Фикстура инициализации FastApi приложения
 @pytest.fixture(scope="session")
 def test_app(
@@ -43,10 +44,12 @@ def test_app(
 
     return app
 
+
 # Путь к БД для тестов в временной директории
 @pytest.fixture
 def database_path(tmp_path: Path) -> Path:
     return tmp_path / "test.db"
+
 
 # Путь к изображениям для тестов в временной директории
 @pytest.fixture
@@ -59,11 +62,13 @@ def images_dir(
     monkeypatch.setattr(settings, "post_images_dir", directory)
     return directory
 
+
 async def create_tables(engine: AsyncEngine) -> None:
     from app.db.database import Base
 
     async with engine.begin() as connection:
         await connection.run_sync(Base.metadata.create_all)
+
 
 # Подмена зависимости, чтобы не получать сессию настоящей БД
 def override_session(
@@ -101,7 +106,6 @@ def client(
 
     # Запускаем тестовый клиент
     with TestClient(test_app, base_url="https://testserver") as test_client:
-
         portal = test_client.portal
         assert portal is not None
         try:
@@ -113,10 +117,12 @@ def client(
             # Закрываем соединение с БД
             portal.call(engine.dispose)
 
+
 # Валидный тестовый пароль
 @pytest.fixture
-def password() -> str: 
+def password() -> str:
     return "ValidPass1!"
+
 
 # Фикстура для создания пользователя перед выполенеием теста
 @pytest.fixture
@@ -145,6 +151,7 @@ def create_user(
 
     return create
 
+
 # Фикстуры для получения трех видов пользователей для тестов
 @pytest.fixture
 def user(create_user: Callable[..., ApiUser]) -> ApiUser:
@@ -160,6 +167,7 @@ def other_user(create_user: Callable[..., ApiUser]) -> ApiUser:
 def admin(create_user: Callable[..., ApiUser]) -> ApiUser:
     return create_user("test_admin", is_admin=True)
 
+
 # Фиктура создания поста для теста
 @pytest.fixture
 def create_post(client: TestClient) -> Callable[..., dict]:
@@ -170,6 +178,7 @@ def create_post(client: TestClient) -> Callable[..., dict]:
         return response.json()
 
     return create
+
 
 # Фиктура создания категории для теста
 @pytest.fixture
