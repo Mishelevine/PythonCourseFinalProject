@@ -6,11 +6,8 @@ from PIL import Image
 
 # Фикстура тестового PNG для загрузки
 @pytest.fixture
-def png_image():
-    buffer = BytesIO()
-    with Image.new("RGB", (32, 16), "red") as image:
-        image.save(buffer, format="PNG")
-    return buffer.getvalue()
+def png_image(make_png):
+    return make_png(32, 16)
 
 
 # Фикстура отправки запроса на загрузку изображения к посту

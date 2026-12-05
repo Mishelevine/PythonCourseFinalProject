@@ -1,0 +1,33 @@
+x-e2e-environment: &e2e-environment
+  DB_PATH: /app/data/e2e.db
+  POST_IMAGES_DIR: /app/data/images
+  SECRET_KEY: pytest-key-used-only-for-compose-e2e
+
+services:
+  db_init:
+    env_file: !reset []
+    environment: *e2e-environment
+    volumes:
+      - e2e_data:/app/data
+
+  api:
+    env_file: !reset []
+    environment: *e2e-environment
+    volumes:
+      - e2e_data:/app/data
+    ports: !override
+      - "127.0.0.1::8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          from urllib.request import urlopen;
+          urlopen('http://127.0.0.1:8000/health', timeout=2)
+      interval: 1s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  e2e_data:

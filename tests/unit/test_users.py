@@ -66,7 +66,7 @@ def test_patch_user_partial_update(client, user):
 
     assert response.status_code == 200
     assert response.json()["about"] is None
-    assert response.json()["first_name"] == "Михаил"
+    assert response.json()["first_name"] == "Mikhail"
     assert response.json()["displayed_name"] == user.login
     assert client.get(url).json() == response.json()
 
