@@ -18,6 +18,7 @@ def register_and_login(
     token = logged_in.json()["access_token"]
     return registered.json()["id"], {"Authorization": f"Bearer {token}"}
 
+
 # Публикация поста и проверка его чтения
 def test_publish_post_and_reader_check(
     e2e_client: httpx.Client,
