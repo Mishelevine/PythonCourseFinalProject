@@ -1,5 +1,6 @@
 import pytest
 
+
 # Проверка выдачи категорий со смещением
 # create_category - фикстура
 def test_list_categories_with_offset(client, create_category):
@@ -12,6 +13,7 @@ def test_list_categories_with_offset(client, create_category):
     assert response.status_code == 200
     assert response.json() == [second]
 
+
 # Проверка выдачи категории по id
 def test_get_category(client, create_category):
     category = create_category("Games")
@@ -22,6 +24,7 @@ def test_get_category(client, create_category):
     # Проверка ошибки при невалидном id
     assert client.get("/post-categories/999").status_code == 404
 
+
 # Параметризованный тест для проверки создания категории
 # с <= пороговой длины названия
 @pytest.mark.parametrize("name", ["a", "a" * 30])
@@ -29,6 +32,7 @@ def test_create_category_lengths(create_category, name):
     category = create_category(name)
 
     assert category["category_name"] == name
+
 
 # Создание категории с длиной названия > допустимого
 @pytest.mark.parametrize("name", ["", "a" * 31])
@@ -39,10 +43,9 @@ def test_create_category_too_long_name(client, admin, name):
 
     assert response.status_code == 422
 
+
 # Тест создания категории с существующим названием
-def test_create_category_duplicate_name(
-    client, admin, create_category
-):
+def test_create_category_duplicate_name(client, admin, create_category):
     category = create_category("Sports")
     response = client.post(
         "/post-categories",
@@ -52,6 +55,7 @@ def test_create_category_duplicate_name(
 
     assert response.status_code == 409
     assert client.get("/post-categories").json() == [category]
+
 
 # Тест запроса Patch с изменением названия категории
 def test_patch_category_name(client, admin, create_category):
@@ -65,6 +69,7 @@ def test_patch_category_name(client, admin, create_category):
     assert response.status_code == 200
     assert response.json() == {"id": category["id"], "category_name": "Python"}
     assert client.get(url).json() == response.json()
+
 
 # Тест запроса Patch с изменением названия категории на
 # дубликат существуществующей категории
@@ -82,6 +87,7 @@ def test_patch_category_duplicate_name(client, admin, create_category):
     assert response.status_code == 409
     assert client.get(url).json() == second
 
+
 # Тест изменения названия на None
 def test_patch_category_null_name(client, admin, create_category):
     category = create_category("Разработка")
@@ -92,6 +98,7 @@ def test_patch_category_null_name(client, admin, create_category):
     )
 
     assert response.status_code == 422
+
 
 # Тест удаления категории с существующими постами
 # (у постов должна установится категория Null)
@@ -111,6 +118,7 @@ def test_delete_category_published_posts(
     assert saved_post.status_code == 200
     assert saved_post.json()["category_id"] is None
 
+
 # Тест запросов для категории поста
 # доступных только админу
 @pytest.mark.parametrize("method", ["POST", "PATCH", "DELETE"])
@@ -129,6 +137,7 @@ def test_category_require_admin(client, user, create_category, method):
     # Не админ - Forbidden
     assert regular_user.status_code == 403
     assert client.get("/post-categories").json() == [category]
+
 
 # Тест запроса с невалидным access токеном
 def test_create_category_invalid_access_token(client):
